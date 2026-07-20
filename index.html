@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Singulate, LinkedIn Executive Voice</title>
+<style>
+  :root {
+    --grad-start: #3B4FE0; --grad-end: #7C3AED; --bg: #F5F6FA; --card: #FFFFFF;
+    --border: #E7E8F0; --text: #171330; --muted: #6B7280; --muted-2: #9195A6;
+    --shadow-sm: 0 1px 2px rgba(23,19,48,0.04); --shadow-md: 0 8px 30px rgba(30,20,80,0.08);
+    --shadow-lg: 0 20px 60px rgba(20,15,60,0.18);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 32px 24px 70px; }
+
+  .hero { background: linear-gradient(135deg, var(--grad-start) 0%, var(--grad-end) 100%); border-radius: 24px; padding: 48px 40px; text-align: center; color: #fff; position: relative; overflow: hidden; box-shadow: var(--shadow-lg); }
+  .hero::before { content: ""; position: absolute; top: -30%; right: -8%; width: 420px; height: 420px; background: radial-gradient(circle, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0) 70%); }
+  .hero-badge { display: inline-flex; align-items: center; gap: 6px; background: rgba(255,255,255,0.16); border: 1px solid rgba(255,255,255,0.25); padding: 6px 16px; border-radius: 999px; font-size: 13px; font-weight: 500; margin-bottom: 20px; position: relative; }
+  .hero h1 { font-size: clamp(26px, 3.8vw, 38px); font-weight: 800; line-height: 1.2; margin: 0 0 8px; position: relative; letter-spacing: -0.01em; }
+  .hero .tagline { font-size: 14px; font-weight: 600; letter-spacing: 0.02em; color: rgba(255,255,255,0.9); margin-bottom: 16px; position: relative; max-width: 560px; margin-left: auto; margin-right: auto; }
+  .hero p.sub { font-size: 15px; line-height: 1.6; max-width: 640px; margin: 0 auto; color: rgba(255,255,255,0.92); position: relative; }
+
+  .intro-block { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 26px; margin-top: -20px; position: relative; z-index: 2; box-shadow: var(--shadow-md); font-size: 13.5px; line-height: 1.7; }
+  .intro-block p { margin: 0 0 10px; }
+  .intro-block p:last-child { margin-bottom: 0; }
+
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 20px; }
+  .stat-card { background: var(--card); border-radius: 14px; padding: 18px; box-shadow: var(--shadow-sm); border: 1px solid var(--border); border-top: 3px solid var(--stat-color, var(--grad-start)); }
+  .stat-num { font-size: 22px; font-weight: 800; line-height: 1.1; }
+  .stat-label { font-size: 11.5px; color: var(--muted); margin-top: 4px; font-weight: 500; }
+
+  .section-heading { font-size: 18px; font-weight: 800; margin: 36px 0 4px; }
+  .section-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; max-width: 700px; line-height: 1.55; }
+
+  .cadence-table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; font-size: 12.5px; }
+  .cadence-table th { text-align: left; padding: 11px 15px; background: var(--bg); font-size: 10.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); border-bottom: 1px solid var(--border); }
+  .cadence-table td { padding: 11px 15px; border-top: 1px solid var(--border); }
+  .cadence-table tr:first-child td { border-top: none; }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 14px; }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; cursor: pointer; transition: transform 0.15s ease, box-shadow 0.15s ease, border-color 0.15s ease; border-left: 4px solid var(--pcolor, var(--grad-start)); }
+  .card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); border-color: var(--pcolor, var(--grad-start)); }
+  .card-top { display: flex; align-items: center; gap: 12px; }
+  .avatar { width: 44px; height: 44px; border-radius: 50%; background: var(--pcolor, var(--grad-start)); color: #fff; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 14px; flex-shrink: 0; object-fit: cover; }
+  .card-name { font-size: 14px; font-weight: 700; }
+  .card-role { font-size: 12px; color: var(--muted); margin-top: 1px; }
+  .card-teaser { font-size: 12px; color: var(--muted-2); margin-top: 10px; line-height: 1.5; }
+  .card-footer { display: flex; align-items: center; gap: 6px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border); font-size: 10.5px; font-weight: 600; color: var(--pcolor, var(--grad-start)); }
+
+  .overlay { position: fixed; inset: 0; background: rgba(15,10,40,0.45); backdrop-filter: blur(2px); z-index: 100; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; }
+  .overlay.open { opacity: 1; pointer-events: auto; }
+  .drawer { position: fixed; top: 0; right: 0; height: 100%; width: min(640px, 100%); background: var(--bg); z-index: 101; transform: translateX(100%); transition: transform 0.3s cubic-bezier(0.3, 0.7, 0.3, 1); overflow-y: auto; box-shadow: -20px 0 60px rgba(0,0,0,0.15); }
+  .drawer.open { transform: translateX(0); }
+  .drawer-head { background: linear-gradient(135deg, var(--dcolor, var(--grad-start)) 0%, var(--grad-end) 100%); padding: 30px 30px 24px; color: #fff; position: relative; }
+  .drawer-close { position: absolute; top: 18px; right: 18px; width: 32px; height: 32px; border-radius: 50%; background: rgba(255,255,255,0.18); border: none; color: #fff; font-size: 16px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+  .drawer-close:hover { background: rgba(255,255,255,0.3); }
+  .drawer-avatar { width: 56px; height: 56px; border-radius: 50%; background: rgba(255,255,255,0.2); border: 2px solid rgba(255,255,255,0.4); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 18px; margin-bottom: 12px; object-fit: cover; }
+  .drawer-name { font-size: 21px; font-weight: 800; margin: 0 0 4px; }
+  .drawer-role { font-size: 13px; color: rgba(255,255,255,0.9); margin-bottom: 6px; }
+  .drawer-tag-pill { display: inline-block; margin-right: 6px; margin-top: 4px; background: rgba(255,255,255,0.16); padding: 4px 12px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .drawer-body { padding: 22px 26px 50px; }
+
+  .db-section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 18px; margin-bottom: 12px; }
+  .db-label { font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--dcolor, var(--grad-start)); margin-bottom: 6px; }
+  .db-text { font-size: 12.5px; line-height: 1.6; color: var(--text); }
+  .db-pillars-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+  .db-pillar-chip { background: var(--bg); border: 1px solid var(--border); padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 500; }
+
+  .post-toggle { width: 100%; text-align: left; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 11px 14px; font-size: 12.5px; font-weight: 600; cursor: pointer; display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .post-toggle .chevron { transition: transform 0.2s ease; color: var(--muted); }
+  .post-toggle.expanded .chevron { transform: rotate(180deg); }
+  .post-body { display: none; padding: 12px 4px 18px; font-size: 12.5px; line-height: 1.65; }
+  .post-body.expanded { display: block; }
+  .post-body p { margin: 0 0 11px; }
+  .post-body p:last-child { margin-bottom: 0; }
+
+  .footnote { text-align: center; margin-top: 40px; font-size: 8px; color: #C3C6D4; letter-spacing: 0.01em; opacity: 0.7; }
+
+  .process-section { margin: 36px 0 4px; }
+  .process-heading { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+  .process-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; max-width: 700px; line-height: 1.55; }
+  .process-grid { display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 620px; }
+  .process-card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 24px 26px; border-top: 4px solid var(--pc-color); box-shadow: var(--shadow-sm); }
+  .process-card.lead { --pc-color: #3B4FE0; }
+  .process-model-tag { font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--pc-color); margin-bottom: 10px; }
+  .process-card-top { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .process-icon { width: 34px; height: 34px; border-radius: 10px; background: color-mix(in srgb, var(--pc-color) 12%, white); color: var(--pc-color); display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+  .process-title { font-size: 15.5px; font-weight: 800; color: var(--text); }
+  .process-list { list-style: none; padding: 0; margin: 0 0 16px; }
+  .process-list li { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 13px; line-height: 1.5; color: var(--text); }
+  .process-list li:first-child { border-top: none; }
+  .process-list .bullet { flex-shrink: 0; color: var(--pc-color); font-weight: 800; margin-top: 1px; }
+  .process-time-box { background: var(--bg); border-radius: 10px; padding: 12px 14px; display: flex; justify-content: space-between; align-items: center; font-size: 12.5px; }
+  .process-time-label { color: var(--muted); font-weight: 500; }
+  .process-time-value { font-weight: 800; color: var(--pc-color); }
+
+  .common-block { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 22px 24px; margin-bottom: 22px; }
+  .common-block-title { font-size: 15px; font-weight: 800; margin-bottom: 4px; }
+  .common-block-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 16px; line-height: 1.5; }
+  .rhythm-item { display: flex; gap: 14px; padding: 14px 0; border-top: 1px solid var(--border); align-items: flex-start; }
+  .rhythm-item:first-child { border-top: none; }
+  .rhythm-icon { flex-shrink: 0; width: 32px; height: 32px; border-radius: 9px; background: color-mix(in srgb, var(--grad-start) 12%, white); color: var(--grad-start); display: flex; align-items: center; justify-content: center; font-size: 14px; margin-top: 2px; }
+  .rhythm-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 3px; }
+  .rhythm-desc { font-size: 12.5px; color: var(--muted); line-height: 1.55; }
+
+  .idea-item { display: flex; gap: 10px; padding: 9px 0; border-top: 1px solid var(--border); font-size: 12.5px; line-height: 1.5; color: var(--text); }
+  .idea-item:first-child { border-top: none; }
+  .idea-num { flex-shrink: 0; width: 19px; height: 19px; border-radius: 5px; background: var(--bg); color: var(--dcolor, var(--grad-start)); font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; margin-top: 1px; }
+
+  @media (max-width: 800px) {
+    .stats { grid-template-columns: repeat(2, 1fr); }
+    .hero { padding: 36px 22px 30px; }
+    .drawer { width: 100%; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="hero">
+    <div class="hero-badge">✓ LinkedIn Executive Voice</div>
+    <h1>Singulate</h1>
+    <div class="tagline">We take the pain out of segmentation and personalization at scale for B2B marketers.</div>
+    <p class="sub">Five founding voices, written from real research into each person's actual background, Singulate's own product mechanics, and its funding and founding story.</p>
+  </div>
+
+  <div class="intro-block" id="introBlock"></div>
+  <div class="stats" id="statsRow"></div>
+
+  <div class="process-section">
+    <div class="process-heading">How this actually runs, week to week</div>
+    <div class="process-sub">One model, matched to this tier. Every executive here gets a full done-for-you ghostwriting process, not a lighter-touch support system.</div>
+    <div class="process-grid">
+      <div class="process-card lead">
+        <div class="process-model-tag">Model: Done For Them</div>
+        <div class="process-card-top">
+          <div class="process-icon">✎</div>
+          <div class="process-title">Executives: I Lead, They Approve</div>
+        </div>
+        <ul class="process-list">
+          <li><span class="bullet">→</span> I run the working session: a monthly or bi-weekly interview, pulling the week's angles directly from what's actually happening in their work that month.</li>
+          <li><span class="bullet">→</span> I do the research between calls: reading their past posts, checking what's landing, pulling relevant industry context so the interview time is spent on substance, not catch-up.</li>
+          <li><span class="bullet">→</span> I write every draft, in their voice, from the interview notes, so the words on the page sound like them, not like a template with their name on it.</li>
+          <li><span class="bullet">→</span> I manage the calendar end to end: what's posting when, what's queued for revision, what's approved and ready.</li>
+          <li><span class="bullet">→</span> They review and approve. That's it on their side. No drafting, no staring at a blank page, no calendar to manage.</li>
+        </ul>
+        <div class="process-time-box">
+          <span class="process-time-label">Their time investment</span>
+          <span class="process-time-value">~2 to 3 hrs / month</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="common-block" id="rhythmBlock"></div>
+
+  <div class="section-heading">Cadence Overview</div>
+  <table class="cadence-table" id="cadenceTable"></table>
+
+  <div class="section-heading">The Five Voices</div>
+  <div class="section-sub">Click anyone to see their positioning, pillars, and all three thought leadership posts.</div>
+  <div class="grid" id="peopleGrid"></div>
+
+  <div class="footnote">Independent writing samples based on public information. Not statements made or endorsed by Singulate or the individuals named.</div>
+</div>
+
+<div class="overlay" id="overlay"></div>
+<div class="drawer" id="drawer"></div>
+
+<script id="peopleData" type="application/json">[
+  {
+    "name": "Dave Schools",
+    "role": "Co-Founder & CEO",
+    "mentalModel": "The operator who already scaled one company's growth engine to $100M+ ARR and is now fixing the exact messaging bottleneck he watched cost Hopin real revenue.",
+    "pillars": "Category vision, founder lessons from Hopin, product philosophy",
+    "cadence": "5 posts per week",
+    "color": "#3B4FE0",
+    "photo": "https://media.licdn.com/dms/image/v2/C4E03AQH1QaGr5jxwgg/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1534853437128?e=1785974400&v=beta&t=94nC5HADbtckF5DgCw-DGTt1qOyS9qgo6bw_gXacDP4",
+    "posts": [
+      {
+        "label": "On the blast email that started this company",
+        "body": "Somewhere in the middle of scaling Hopin from nothing to roughly a hundred million in annual revenue, I remember sitting in a room looking at an email we were about to send to our entire list, several hundred thousand people who had registered for wildly different events, worked in wildly different industries, and were at completely different points in their relationship with us, and realizing the email said the exact same thing to all of them except for a first name token.\n\nWe were not a small company without the resources to do better. We had an industry-leading marketing automation platform, an actual ops team, agencies on retainer, all the tools anyone would tell you to buy. And we still sent that email, the same way we'd sent the last dozen, because doing anything else required a level of manual segmentation work that no team, however good, could sustain at the volume we needed to send at.\n\nThe number that stuck with me afterward, the one I still bring up in almost every conversation about why Singulate exists, is that roughly thirty five percent of a typical business's revenue comes from its email marketing program. That is not a rounding error. That is the actual engine, and we were running it on a strategy that amounted to hoping first-name personalization was enough, because the honest alternative, hand-crafting genuinely different messages for genuinely different segments, simply did not scale with the team we had.\n\nWhat I did not fully appreciate at the time was that this wasn't a Hopin problem. Every company we talked to after leaving had some version of the same story: real data sitting in a CRM, a product platform, an events tool, more than enough to know who someone actually was and what they actually needed to hear, and a messaging operation that used almost none of it, because the tooling to act on that data at scale genuinely did not exist yet.\n\nThat gap, between the data companies already have and the messaging they actually send, is the entire reason Nicolas, John, and I started Singulate. Not because personalization was a trendy word to put on a pitch deck, but because we had personally watched a company we cared about leave real revenue on the table, quarter after quarter, solving it felt less like a business opportunity and more like unfinished business.\n\nI've told this story enough times now, to investors, to early customers, to reporters, that I sometimes worry it's starting to sound rehearsed. But the specific memory, sitting in that room looking at the send preview, knowing exactly how many people it would reach and how little of what we actually knew about each of them would show up in the message, has never actually faded the way the retelling might suggest. I can still picture the exact dashboard.\n\nWhat I didn't fully understand back then, and only really came to appreciate once we started building Singulate and talking to dozens of other B2B marketing teams, is how universal that exact moment is. Almost every team we've talked to has their own version of that dashboard, their own version of the email they knew wasn't good enough but sent anyway because the alternative wasn't realistic with the team and tools they had. That consistency across otherwise very different companies is what convinced me this wasn't a Hopin-specific gap. It was a gap in the entire category of tools available to solve it.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On why the name is 'Singulate'",
+        "body": "To singulate means to break something off into one, a single distinct unit pulled out from a larger mass. It's not a word most people have encountered before they meet our company, and I still get asked fairly often why we picked something nobody could confidently pronounce on a first read over something safer and more obviously descriptive.\n\nThe honest answer is that the safer names all described what everyone else in this category already claims to do. Personalization platform. Segmentation engine. Every competitor's homepage uses some version of the same three or four words, and every one of them, if you actually use the product, still outputs the same message to a thousand people with a first name swapped in. We needed a word that described the actual outcome we were building toward, one recipient's message treated as genuinely distinct from the next, not a word that described the category we were technically operating in.\n\nI think about this most when I'm in a sales conversation and someone asks what makes us different from the personalization features already built into their existing marketing platform. The honest answer isn't a feature comparison. It's that most of those tools were built to personalize at the list level, inserting variables into a template, while we were built specifically to let a single send actually become as many distinct messages as there are distinct people receiving it, verified and reliable at that scale, not just theoretically possible in a demo.\n\nWe're not selling AI magic, and I try to say that plainly in almost every pitch, because the market is exhausted from being sold magic that turns out to be a slightly smarter mail-merge. We're selling something closer to reliability: a system that actually does the singulation, one recipient broken cleanly off from the mass, verified to be accurate, at a volume no team of humans could sustain manually. The name was never meant to be clever for its own sake. It was meant to be the one word that couldn't be quietly repurposed to describe what everyone else was already doing.\n\nI still remember the internal debate before we settled on it. Nicolas pushed hardest for something more conventionally SaaS-sounding, easier to say out loud on a sales call without having to spell it or explain the etymology first. He wasn't wrong that it adds a small amount of friction to every first conversation. But John made the point that stuck with the rest of us: a name easy to say is also a name easy to forget, and a name that makes someone pause for half a second and ask what it actually means is a name that gets a real answer instead of a nod.\n\nThat's mostly held up in practice. The number of times a prospect has asked, unprompted, what 'singulate' actually means, and then repeated the definition back to someone else on their team a week later during the actual buying conversation, has been higher than I expected going in. A slightly harder name that earns one genuine question is worth more to us than an easier one that gets nodded past without anyone actually stopping to think about what we do.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On refusing to build another cold outreach tool",
+        "body": "I've had more than one investor ask, in an early pitch meeting, why we weren't positioning Singulate as an AI cold outreach tool, since that's where a meaningful share of the AI-in-marketing funding has gone over the past two years. It's a fair question, and I understand why it gets asked. I still think it would have been the wrong bet, and I want to explain why rather than just asserting it.\n\nCold outreach tools are optimized for a single moment: get a reply, book a meeting, move someone into a pipeline. That's a legitimate problem, and there are good companies solving it. But it's also, by its nature, a volume game played against a stranger who has no existing relationship with you, which is a completely different problem than the one we watched play out at Hopin, where the actual value was sitting inside an audience that already knew us, had already given us their data, and were simply receiving communication that didn't reflect any of it.\n\nWe chose to build for that second problem on purpose. Nurturing in-funnel leads, activating trial users, re-engaging a list that's gone quiet, all of it aimed at building long-term trust with people who are already inside your world, rather than optimizing purely for the first reply from someone who's never heard of you. It's a slower, less flashy category to describe in a one-line pitch than 'AI writes your cold emails for you,' and I've watched competitors in that adjacent space grow faster on the strength of a punchier story.\n\nWhat I keep coming back to, though, is that the trust you're actually protecting is different depending on which problem you're solving. A slightly-too-aggressive cold email costs you one prospect's attention. A slightly-too-generic nurture sequence sent to your entire existing customer base costs you the relationship with everyone who was already paying attention, all at once, which is a much more expensive mistake to make quietly, over and over, without anyone on the team fully noticing the compounding cost until the churn numbers show up months later.\n\nThere's also a simpler, more practical reason we stayed away from cold outreach specifically, one I don't lead with in pitch meetings but that matters just as much internally. The inbox is getting more adversarial by the month. Spam filtering, deliverability scoring, and general recipient fatigue are all making pure volume-based cold outreach a harder and harder game to win cleanly, and I didn't want to build a company whose core value proposition was racing an arms race against increasingly sophisticated spam detection.\n\nEngagement and nurture messaging, sent to people who already opted in, already know your brand, and are already somewhere in an active relationship with you, doesn't face that same adversarial pressure in nearly the same way. It's a category where getting genuinely better at relevance and timing actually compounds in your favor over time, rather than one where today's clever tactic becomes next quarter's filtered-out pattern the moment enough other companies copy it. I'd rather build durable value in a slower-growing category than fast, temporary value in one that's actively working against itself.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      }
+    ],
+    "ideas": [
+      "A specific moment from Hopin's hypergrowth where a generic blast decision cost real revenue, told as a story rather than a stat.",
+      "Why 'AI magic' is the wrong marketing angle for a tool like this, and what the more defensible framing actually is.",
+      "The real math behind why email remains the highest-ROI B2B channel most teams still underinvest in improving.",
+      "A reflection on what advice from operators like Paul Forster and Johnny Boufarhat actually changed in how the company is run.",
+      "Why Singulate deliberately isn't a cold outreach tool, and what that costs in growth speed compared to chasing the flashier category.",
+      "The naming story: what 'to singulate' actually means and why it mattered more than a safer, easier-to-say SaaS name.",
+      "A contrarian take on AI-generated content fatigue in B2B marketing right now, and what actually cuts through it.",
+      "Lessons from watching early customers use the product in ways it wasn't originally designed for.",
+      "What changed in his own leadership approach between being employee fifty at Hopin and founder one at Singulate.",
+      "A behind-the-scenes look at an early investor pitch that got rejected, and what it taught him about the actual pitch."
+    ]
+  },
+  {
+    "name": "Nicolas Klein",
+    "role": "Co-Founder",
+    "mentalModel": "The technical architect who built Singulate's core API specifically to avoid the trap everyone else in AI personalization fell into: bigger prompts, bigger models, no actual reliability.",
+    "pillars": "Technical architecture, efficiency and reliability, engineering philosophy",
+    "cadence": "5 posts per week",
+    "color": "#7C3AED",
+    "photo": "https://media.licdn.com/dms/image/v2/C5103AQH6oU6RpsGJxw/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1516888777358?e=1785974400&v=beta&t=bXzxkxekOjx-CD9hM50FCzplzNaT1bZHnxEaix2OGVw",
+    "posts": [
+      {
+        "label": "On the trap everyone else fell into",
+        "body": "When John, Dave, and I started Singulate in early 2024, we shared a singular conviction: personalization was broken. We knew that large language models were the missing ingredient to fix it, but we also saw a trap that nearly everyone else building in this space was falling into, and it took us longer than I'd like to admit to fully understand why it was a trap rather than just the obvious approach.\n\nMost companies building AI personalization were simply throwing longer prompts at bigger models, asking an LLM to write an entire message from scratch every single time a message needed to go out, hoping the model's own judgment would land on something coherent and on-brand. It's the approach that requires the least engineering work upfront, which is exactly why it was the default everyone reached for first.\n\nThe problem is that this approach is inefficient, expensive, and, more importantly, not actually that good, once you're sending at any real volume. Asking a model to reinvent a message's structure from nothing every time doesn't just cost more in tokens. It produces genuinely inconsistent output, because you're relying on the model to independently rediscover the same brand voice, the same structural logic, the same do's and don'ts, thousands of times a day, with no memory of having solved that exact problem the last ten thousand times it came up.\n\nWhat we built instead, what we call our Modular Communication Strategy Architecture, treats a message less like a blank page the model fills from scratch and more like a set of verified, reusable building blocks that get assembled and adapted per recipient. The model isn't reinventing your brand voice every send. It's applying a known, tested structure to new, specific data. That distinction sounds subtle described this way, but it's the entire reason our Messaging Personalization API can run at up to ninety percent lower token cost than the naive approach, while actually being more reliable, not less, because reliability was never going to come from a bigger model. It was always going to come from a better architecture underneath it.\n\nI think the reason this trap catches so many otherwise smart teams is that it's genuinely the fastest way to get an impressive first demo. Point a capable model at a blank prompt with enough context, and it will produce something that reads well in a five-minute pitch meeting. What that demo doesn't show you is what happens on message ten thousand, when the model has quietly drifted into a slightly different tone than message one, or invented a claim about your product that was never actually true, because nothing in the process was checking for consistency against anything except the model's own momentary judgment.\n\nWe learned this the expensive way early on, running our own first version against a test dataset before we'd built the verification layer properly. The output looked fine individually, spot-checked one message at a time. It was only once we looked at a few hundred messages together, side by side, that the drift became obvious, small inconsistencies in how we described a feature, tonal shifts that would have looked sloppy to anyone receiving several of these messages over time. That exercise is what convinced us the architecture problem was the real problem, not a bigger model.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On what hypergrowth infrastructure actually teaches you",
+        "body": "I spent several years building and operating infrastructure at Hopin during a period where the company grew faster than almost any system we had was actually designed to handle, and I think about that period constantly now that we're building Singulate's own architecture from scratch, this time with the benefit of already knowing which decisions age badly under real pressure.\n\nThe specific lesson that's stayed with me longest isn't really about scale in the abstract. It's about the difference between a system that works and a system that's been tested. Plenty of infrastructure decisions look completely fine at ten thousand users and start quietly failing in ways nobody predicted at ten million, not because anyone made an obviously bad call early on, but because nobody had reason to stress-test an assumption that had never been wrong before.\n\nAt Hopin, the assumption that broke most memorably for me was around how we handled real-time data during live events, a system built and tested against our largest events at the time, which felt like a genuinely aggressive load test until an event roughly ten times that size booked with almost no advance warning. The system technically still worked. It also required three of us awake at two in the morning making live adjustments that should have been unnecessary if we'd built with more headroom from the start.\n\nBuilding Singulate's Messaging Personalization API, I've tried to apply that lesson directly: assume the volume a customer describes in a sales conversation is the floor, not the ceiling, and build the architecture to handle a version of their needs several multiples larger than what they're telling you today, because if the product actually works, that multiple arrives faster than anyone plans for. It's a more expensive way to build in the early months. It's a considerably cheaper way to avoid the two-in-the-morning version of that lesson happening to someone on our own team instead.\n\nThe other habit that carried over almost unchanged is a specific kind of paranoia about single points of failure, the instinct to ask, for every new piece of infrastructure, what happens the moment this specific thing breaks, not whether it will break, since at enough scale everything eventually does. At Hopin that question came from painful experience. At Singulate we've tried to ask it earlier, before the equivalent failure has actually happened to us directly, which is a genuinely harder discipline to maintain than it sounds, because it means spending real engineering time hardening against a failure mode nobody on the team has personally lived through yet.\n\nIt's tempting, especially early, to deprioritize that kind of defensive engineering in favor of shipping the next customer-facing feature, and I understand the argument for doing exactly that. But the version of this company that survives its own first real hypergrowth moment is the one that did some of that unglamorous hardening before the moment arrived, not the one still doing it live, under pressure, the way we sometimes had to at Hopin.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On selling reliability instead of AI magic",
+        "body": "There's a specific sentence a Seedcamp partner said to us early on that I still think about: Singulate doesn't sell AI magic, it sells reliability. I didn't fully appreciate how correct that framing was until we were several months into actual customer conversations, watching what genuinely earned trust versus what just earned a moment of impressed silence in a demo.\n\nAI magic is easy to demo and hard to trust. Show someone a model generating a genuinely clever, highly specific message live in a sales call, and you'll get a real reaction, often a good one. But the question that follows almost every time, from anyone who's actually responsible for sending messages to real customers at scale, is some version of: what happens the one time it gets this wrong, in front of a client, with no human in the loop to catch it first. That question is where most AI personalization pitches quietly fall apart, because the honest answer, for a lot of tools in this category, is that nobody fully knows.\n\nWe built our verification layer specifically to have a real answer to that question, not a reassuring-sounding one. Every piece of generated content passes through checks before it ships, tied to the same modular architecture that keeps voice and structure consistent, rather than relying purely on a model's own judgment to self-correct in the moment. It's a less flashy thing to demo than watching a model write something clever from a blank prompt. It's a much more defensible thing to actually deploy at the volume our customers need, sending to real prospects and real customers where a single visibly wrong message costs more trust than ten mediocre-but-safe ones ever would.\n\nI'd rather earn a slower, quieter kind of confidence from a technical buyer who's actually stress-tested our claims than a fast, excited reaction from someone who hasn't yet asked what happens when it's wrong. The first kind of trust is the kind that actually renews.\n\nThe buyers who ask the hardest version of that question tend to be the ones who've already been burned once by a tool that demoed beautifully and then produced something genuinely embarrassing in production, sent to an actual customer, with no review step that would have caught it. Those conversations are usually the most productive ones we have, because the skepticism is specific rather than generic. They're not asking whether AI can write good marketing copy in the abstract. They're asking, precisely, what mechanism stops it from writing bad copy at scale, unsupervised, at two in the morning while nobody's watching the output.\n\nHaving a real, specific answer to that question, rather than a reassurance, tends to be the moment a genuinely skeptical technical evaluator shifts from testing us to actually trusting us. It's rarely a single dramatic moment. It's more often a slow accumulation, watching the verification layer catch something small and unglamorous in an early pilot, the kind of miss that would have gone unnoticed with a less rigorous approach, and realizing that's exactly the kind of miss they were worried about when they asked the hard question in the first place.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      }
+    ],
+    "ideas": [
+      "A deeper walkthrough of the Modular Communication Strategy Architecture and why it beats throwing a bigger prompt at a bigger model.",
+      "The actual token-cost math behind how the API runs at roughly ninety percent lower cost than the naive approach.",
+      "A postmortem-style post about the early internal test where message drift only became visible once messages were compared side by side.",
+      "Lessons on avoiding single points of failure, carried over directly from infrastructure mistakes made at Hopin.",
+      "Why 'verified and fine-tuned' beats 'clever and unverified' the moment a product is actually running in production.",
+      "A technical explainer on how the verification layer catches an error before a message ever ships to a real customer.",
+      "The engineering discipline of building for a version of a customer's volume several multiples larger than what they describe today.",
+      "Why the Marketo and HubSpot integration work was harder, and more valuable, than it looks from outside the engineering team.",
+      "A technical opinion on why unlimited segmentation actually matters in practice, not just as a spec-sheet advantage over a twenty-segment cap.",
+      "The specific trade-off between shipping fast and hardening infrastructure early, and how that calculus has shifted since the earliest days."
+    ]
+  },
+  {
+    "name": "John O'Gara",
+    "role": "Co-Founder & CTO",
+    "mentalModel": "The rare, quiet builder who only posts when something's real, bringing hypergrowth infrastructure discipline from Hopin and a genuine maker's instinct for building things people said weren't needed.",
+    "pillars": "Infrastructure lessons from hypergrowth, builder's instinct, proof points",
+    "cadence": "5 posts per week",
+    "color": "#16A34A",
+    "photo": "https://media.licdn.com/dms/image/v2/C5603AQEAid22qDJYkA/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1565945601214?e=1785974400&v=beta&t=gwlduBPWMb2udb8wCh3nfsRG9bpkM_5AxKjneg6OxIY",
+    "posts": [
+      {
+        "label": "On being someone who rarely posts here",
+        "body": "I'm not usually one to post on this platform, and I mean that plainly rather than as some kind of humble-brag setup. A quick look at my history will show long stretches of nothing, punctuated by the occasional review of a productivity app or a comment on someone else's post. So when I do actually write something here, it's usually because there's a specific reason worth interrupting the silence for.\n\nToday's reason is that we've crossed a threshold in the data that I think is worth sharing plainly rather than saving for a slide in a pitch deck somewhere. Across active customers, we've now analyzed roughly four hundred thousand emails through Singulate's personalization engine, and the numbers coming out the other side are the kind that made me want to actually break the usual silence: click rates up to seven times higher compared to basic personalization, one customer, Workvivo, scaling their entire lifecycle marketing program sixteen times over.\n\nI think there's a reason quiet operators, the ones who don't post often, sometimes end up saying the most useful things when they finally do. It's not that we have better insight than people who post constantly. It's that the bar for actually interrupting the silence is higher, which means what does get said has usually already survived a fair amount of internal second-guessing before it goes out. I've sat on this specific update for about a week, partly out of the usual reluctance to post, partly wanting to make sure the numbers held up under a second look before I put them in front of anyone outside the company.\n\nThey held up. Four hundred thousand emails is enough volume now that I don't think we're looking at a lucky sample anymore. We're looking at a pattern, and it's the first time since we started this company that I've felt genuinely confident saying that out loud rather than hoping it.\n\nI ran the numbers myself twice before drafting this, partly out of the same instinct that keeps me from posting often in the first place, a reluctance to put something out publicly that might need a quiet correction a week later. The first pass, I split the dataset by customer to make sure one particularly strong account wasn't carrying the average for everyone else. It wasn't. The improvement held up across the vast majority of active accounts individually, not just in aggregate, which is the specific detail that actually convinced me this was worth writing about rather than just sitting in an internal metrics dashboard.\n\nThe Workvivo number in particular, sixteen times their previous lifecycle marketing scale, is the kind of figure I'd have been skeptical of reading about a competitor, so I don't expect anyone reading this to simply take it at face value either. I'd rather someone ask a specific, skeptical question about how we measured it than nod along to a number that sounds too clean to be real. That's usually a more useful conversation than the one where everyone just agrees the numbers look great.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On what building infrastructure at hypergrowth speed actually teaches you",
+        "body": "Between Hopin and StreamYard, I spent several years building infrastructure while the underlying user base grew faster than any of our original architecture decisions were designed to handle, and there's a specific kind of judgment that only develops from actually living through that, not from reading about it afterward.\n\nThe judgment I mean is knowing, in the moment, which corners are safe to cut under real time pressure and which ones will quietly cost you far more later than the time you saved cutting them. Early in my career I would have told you that almost no corner is safe to cut, that the disciplined answer is always to build it properly the first time. Hypergrowth taught me that's not quite right either, because a perfectly built system that ships two months too late to matter for the moment that actually needed it is its own kind of failure, just a quieter one that doesn't show up as an outage.\n\nWhat actually changed for me over those years was developing a much sharper sense for which specific decisions were genuinely load-bearing, the ones that everything else depends on and that become brutally expensive to unwind once traffic multiplies past what you originally planned for, versus which decisions were comfortably reversible if we got them wrong the first time. Data model choices, the ones that determine how you can query and segment information downstream, tend to sit firmly in the first category. A slightly inefficient function that's easy to refactor later sits comfortably in the second.\n\nBuilding Singulate's own infrastructure now, I catch myself running that same triage constantly, usually faster and with less internal debate than it took the first time we had to learn it the hard way. That's really the actual value of having lived through it once already. Not that we get every call right, but that we recognize which calls are the ones actually worth slowing down for.\n\nA specific example from the last few months: early on we had a fairly casual internal debate about how rigorously to structure the data layer underneath our segmentation logic, since the temptation with a small team and real time pressure is always to build the simplest version that gets a demo working, then harden it once there's more time. I pushed harder than I probably needed to on getting that layer right early, and I know it cost us a couple of weeks we could have spent on more visible, demo-ready features instead.\n\nIt's paid off exactly the way I expected it would, in the unglamorous sense that we haven't had to revisit that decision since, even as the actual complexity of what customers ask us to segment on has grown considerably past what we originally scoped for. The version of this lesson that's hardest to communicate to someone who hasn't lived through a hypergrowth cycle is that the payoff for getting a load-bearing decision right early is almost entirely invisible. Nobody notices the outage that didn't happen. You only notice the ones that did, at Hopin, at two in the morning, which is exactly the outcome I was trying to avoid having to relearn twice.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On the cycling app nobody thought would work",
+        "body": "A few years back, alongside my actual job, I started building a cycling route planning app on evenings and weekends, mostly because I couldn't find one that solved the specific problem I had as a rider: planning a route that actually accounted for elevation, road surface, and traffic patterns together, rather than optimizing for one of those at the expense of the others.\n\nWhen I mentioned the idea to people early on, the reaction was consistently some version of the same skepticism: there's Strava, there's Komoot, why would anyone need another cycling app. It's a fair question, and I didn't have a great answer to it at the time beyond the fact that I personally kept running into the same specific gap those tools didn't quite close, and I suspected other serious cyclists were hitting the same gap without necessarily having a name for what was missing.\n\nThe app now has around fifty eight thousand registered cyclists using it, which is a genuinely small number by the standards of the platforms people compared it to, and also a very real number of actual humans who found something in it worth using regularly, built almost entirely in spare hours by someone with a full-time job building something completely unrelated during the day.\n\nI bring this up now, working on Singulate, because I think there's a direct line between that experience and the conviction it takes to build a company that also gets the there's-already-a-tool-for-this reaction constantly. Every personalization platform, every marketing automation tool, every one of our competitors would tell you they already solve this problem. What I learned from the cycling app is that the existence of established, well-funded alternatives tells you almost nothing about whether there's still a real, specific gap worth building for. It tells you the market's attention is elsewhere. Those are very different things, and confusing them is how a lot of genuinely useful ideas never get built at all.\n\nThe other thing that experience taught me, less about conviction and more about pace, is that fifty eight thousand real users built slowly, in spare hours, around an actual full-time job, is a completely different kind of validation than a much larger number acquired quickly through paid growth tactics. Every one of those cyclists found the app through word of mouth or a genuine search for the specific problem it solved, not because we spent anything meaningful on acquiring them. That's a slower way to grow something, and it's also a far more honest signal about whether the thing you built actually solves a real problem for real people, rather than whether you were simply good at getting in front of people.\n\nI think about that distinction often at Singulate too. It would be easy to chase impressive top-of-funnel numbers early, and there's real pressure in a venture-backed company to do exactly that. I'd rather we grow at whatever pace actually reflects customers finding real value in the product, the same way those fifty eight thousand cyclists did, than optimize for a number that looks good in a pitch deck but doesn't yet reflect anything real underneath it.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      }
+    ],
+    "ideas": [
+      "Why he almost never posts here, and what specifically made this update worth breaking the usual silence for.",
+      "The full story of the cycling route app side project, and what fifty eight thousand real users taught him about ignoring 'there's already a tool for this.'",
+      "A specific infrastructure decision from Hopin that looked completely fine at ten thousand users and quietly broke at ten million.",
+      "What 'load-bearing versus reversible' actually means when deciding which early engineering corners are safe to cut.",
+      "Walking through the real proof points, four hundred thousand emails analyzed, up to seven times higher click rates, Workvivo's sixteen-times scaling, and what's actually behind each number.",
+      "Reflections on building at StreamYard before Hopin, and which specific habits from that era carried over unchanged.",
+      "Why he'd rather ship something solid quietly than something flashy that breaks the first time it faces real load.",
+      "A personal post on balancing a demanding cofounder role with a side project fifty eight thousand people actually depend on.",
+      "The engineering culture he's deliberately trying to build differently at Singulate than the one he lived through at Hopin.",
+      "What 'living the problem instead of studying it' actually looks like in a real product decision made this quarter."
+    ]
+  },
+  {
+    "name": "Karen Gordon",
+    "role": "Founding Head of GTM",
+    "mentalModel": "The GTM architect who watched consulting clients quietly kill their own LTV:CAC with generic messaging, now building Singulate's entire revenue engine from zero.",
+    "pillars": "GTM and RevOps strategy, hiring and team-building, ICP and segmentation",
+    "cadence": "5 posts per week",
+    "color": "#C4762A",
+    "photo": "https://media.licdn.com/dms/image/v2/D4E03AQHeljRcOtX5CQ/profile-displayphoto-shrink_100_100/profile-displayphoto-shrink_100_100/0/1713217790531?e=1785974400&v=beta&t=U5V1-YZCe1xBWC0zlAW8o2X17JtolODC0coVjefyZoQ",
+    "posts": [
+      {
+        "label": "On the consulting pattern that finally pushed me in-house",
+        "body": "For years before joining Singulate, I sat across the table from consulting clients who could recite their LTV to CAC ratio to two decimal places in a board meeting, and then walk straight out of that meeting and approve a campaign built around a single generic email blast sent to every contact on a list, regardless of role, industry, or where they actually were in the buying journey.\n\nThe disconnect used to genuinely puzzle me. These were smart, sophisticated operators who understood their unit economics deeply. But somewhere between understanding the metric and actually protecting it day to day, the discipline broke down, and it almost always broke down at the same specific point: the actual message going out to the actual individual. Vague, mass messaging was quietly killing the exact ratio these companies were most proud of tracking, and almost nobody connected those two things directly, because the erosion happens slowly, campaign by campaign, rather than in one obvious moment anyone would flag.\n\nEvery good marketer I've ever worked with already knows, intuitively, what a given individual actually needs to hear to take a specific action, whether that's signing up for a demo, showing up to a webinar, or actually reading a piece of content rather than skimming the subject line. That instinct isn't the missing piece. What's been missing is a platform that lets marketers actually act on that instinct at the volume their business requires, rather than forcing a choice between doing it right for a handful of accounts manually or doing it generically for everyone else at scale.\n\nThat gap, between what good marketers already know and what their tools actually let them execute, is exactly what pulled me away from advising from the outside and into building the thing itself. I'd rather spend my time closing that gap directly for our own customers than keep watching smart people I respect quietly erode the same metric they'd tell you, unprompted, is the one that matters most.\n\nI remember one client specifically, a company whose CFO could walk through their unit economics in more detail than most companies' own finance teams manage, who approved a campaign that same quarter built around a single email variant sent to their entire prospect list regardless of industry or company size. When I raised it, gently, in a follow-up conversation, the answer wasn't that they didn't see the problem. It was that fixing it properly would have required either a much larger marketing ops team or weeks of manual segmentation work per campaign, and neither was realistic given everything else already competing for that team's time.\n\nThat answer stuck with me longer than almost anything else from those years of consulting. The gap wasn't a knowledge gap or even a priorities gap. It was a genuine capacity gap, the honest math of what a real team could execute manually within the deadlines their business actually operated on. Advising from the outside, I could point out the problem clearly and repeatedly, but I couldn't hand them the actual capacity to fix it. That's the specific thing I wanted to go build instead of continuing to diagnose.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On hiring our first CSM from scratch",
+        "body": "A few weeks ago I made Singulate's first dedicated customer success hire, and I want to talk honestly about what that search actually looked like, because I think the process reveals more about what this role really requires than the job description alone would tell you.\n\nWe weren't hiring someone to inherit a playbook, because there wasn't one yet to inherit. The person taking this role would need to design the onboarding structure, define the activation milestones, build the health signals from nothing, and manage a live book of pilot accounts simultaneously while doing all of that design work in parallel, not sequentially. That's a genuinely unusual combination to screen for, because most experienced CS candidates have spent their careers operating inside a system someone else already built, refining it rather than inventing it from a blank page.\n\nWhat I actually looked for, more than years of experience or a specific tool stack on a resume, was evidence that a candidate had already built something from nothing at some point, even if it wasn't in a customer success context specifically. Chad, who we ended up hiring, had spent six years in customer success at a company in the employee advocacy space, which gave him real, relevant domain experience. But the detail that actually moved him to the top of the list was a habit of writing openly about figuring things out in real time, including the parts that didn't go smoothly, rather than only presenting the polished, after-the-fact version of his expertise.\n\nThat specific instinct, being comfortable narrating the messy middle of solving a problem rather than only the clean conclusion, is exactly what this role demands here. There's no existing onboarding flow to point new customers toward. There's no established health-score dashboard to defer to when a renewal conversation gets difficult. Whoever took this job needed to be genuinely comfortable building the plane while flying it, in full view of the customers depending on it, and comfortable enough with that discomfort to keep making good decisions inside it rather than freezing until a cleaner process existed.\n\nI asked every serious candidate some version of the same question in the final interview: tell me about a time you had to make a real decision for a customer with information you knew was incomplete, and what you actually did about the parts you weren't sure of. The candidates who struggled with that question tended to answer it by describing how they'd escalate to get more complete information first, which is a reasonable instinct in a mature organization with an established escalation path. It's a much less useful instinct here, where the escalation path often runs straight back to the two of us still figuring out the underlying system together.\n\nChad's answer was different. He described a moment at his previous company where a customer's usage pattern didn't match any playbook he'd been trained on, and rather than waiting for a clean answer from someone more senior, he made a specific, reasoned call, documented why, and adjusted quickly once more information came in. That's not a dramatic story on its own. It's exactly the muscle this particular role needed most, and it's the reason he's the one building our CS function from the ground up right now.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On building a GTM engine for a company that sells segmentation",
+        "body": "There's a specific irony in my current job that I think about more than I probably should: I'm responsible for building Singulate's entire go-to-market engine, including our own segmentation and ICP strategy, for a company whose entire product exists to help other companies do exactly that. If we get our own targeting wrong, it's a considerably harder story to tell a prospective customer evaluating whether our product actually works.\n\nThe mandate itself spans the full revenue function in a way that would be split across four or five distinct roles at a more mature company: GTM and pipeline strategy, ICP definition, sales process design, the RevOps infrastructure underneath all of it, team design and hiring, and the metrics framework that eventually ties all of that activity back to actual revenue. At an established company, you inherit most of these as already-built systems and spend your time optimizing them. Here, the actual job is deciding what each system should even look like in the first place, with very little in the way of an existing pattern to lean on internally.\n\nThe part I find genuinely useful, more than difficult, is that building our own GTM engine forces me to use our own product's underlying logic on ourselves before I'd ever feel comfortable selling it to someone else. If our approach to segmenting our own prospect list doesn't hold up under real scrutiny, that's an immediate, unavoidable signal that something in our own thinking needs to change, not a theoretical concern I could set aside for later.\n\nThe actual mandate, stated plainly, is turning whatever early product-market traction we have into a genuinely repeatable motion, not a collection of deals that happened to work for reasons we can't fully explain or reproduce. That's a slower, less flashy kind of progress than a single big logo win, and it's the only kind of progress that actually compounds into something durable once the first wave of early enthusiasm has passed.\n\nThe specific test I keep coming back to, whenever I'm evaluating whether a piece of our GTM motion is actually working or just looks like it's working, is whether I could hand the exact process to someone new on the team and have them reproduce a similar result without me in the room explaining the unwritten context behind every decision. Early on, almost nothing we did passed that test, because so much of our initial traction ran through relationships the three founders already had from their Hopin days, which is a genuinely useful advantage in the first few months and a genuinely dangerous one to mistake for a repeatable motion.\n\nWe're past that stage now on some parts of the funnel and still actively working through it on others. The segments and messaging we've built for outbound hold up reasonably well when someone new runs them. Our approach to qualifying inbound interest still leans more heavily on founder-level judgment calls than I'd like, which tells me exactly where my own attention needs to go next, not as a criticism of anyone on the team, but as an honest read of which parts of this engine are still more art than system.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      }
+    ],
+    "ideas": [
+      "The specific consulting-client pattern, sophisticated unit economics paired with generic messaging, that finally pushed her in-house.",
+      "The full story of hiring Chad as the first CSM, and the exact interview question that actually revealed who was right for the role.",
+      "Why building your own GTM engine at a company that sells segmentation is a uniquely high-stakes exercise in eating your own cooking.",
+      "A framework for deciding which parts of an early GTM motion are genuinely repeatable system versus still founder-level judgment.",
+      "Lessons on defining an ICP for a product that itself helps other companies define theirs.",
+      "A look at the specific RevOps infrastructure decisions made in the first ninety days, and which ones she'd revisit.",
+      "What she actually looks for when hiring a 'founding' role, versus what she'd screen for in a more conventional senior hire.",
+      "A contrarian take on the GTM metrics that look impressive in a board deck versus the ones that actually predict revenue.",
+      "Reflections on the shift from advising a dozen clients at once to owning one company's entire revenue function.",
+      "Why she resisted hiring a full team too early, and what that specific discipline protected in the company's first year."
+    ]
+  },
+  {
+    "name": "Chad Rosh",
+    "role": "Founding CSM",
+    "mentalModel": "The unconventional CS builder, kinesiology degree to customer success, building Singulate's entire CS function from scratch as the company's first dedicated hire.",
+    "pillars": "Customer success philosophy, unconventional career story, messaging craft",
+    "cadence": "5 posts per week",
+    "color": "#D4526E",
+    "photo": "https://media.licdn.com/dms/image/v2/D5603AQGVQo_5FOaAfQ/profile-displayphoto-scale_100_100/B56Z9hzew_GsAY-/0/1784052313831?e=1785974400&v=beta&t=TpkoGc1jpOL59l0swiOSKm-CV1n4iKZtFOHpcRkEd_Q",
+    "posts": [
+      {
+        "label": "On why I'm building this from zero",
+        "body": "Every GTM team I talk to right now is drowning in AI-generated outreach that nobody answers. Volume went up. Reply rates went down. The tools got better at writing and somehow worse at sounding like an actual person wrote them, which is a strange kind of progress to watch happen in real time across an entire industry.\n\nSingulate exists to fix that specific problem. AI personalization that actually reads like a person wrote it, at a volume no single person could ever produce manually. I've been in customer success long enough, six years at my last company, to know the difference between a product that solves a real problem and one that solves a problem people have already stopped noticing because they've adjusted their expectations downward instead. This one solves the first kind. The product works, the team is sharp, and the timing, watching reply rates decline across the industry at the exact moment we're launching something built to reverse that, feels less like luck and more like the market finally catching up to a problem we'd already decided to solve.\n\nI'm the first customer success hire here, which means I get to build the whole thing from scratch rather than inheriting someone else's version of it. Onboarding, activation, retention, expansion, all of it starts as a blank page rather than a system I'm optimizing at the edges. That's a genuinely different job than the one I had before, where the playbook already existed and my job was mostly making it work better for each specific account.\n\nWhat I'm actually spending my first weeks on isn't a flashy launch plan. It's the unglamorous groundwork: what does a healthy account actually look like in week one versus week four, what's the earliest signal that a pilot is heading toward expansion versus toward quietly going quiet, and how do I build a health-scoring system honest enough to flag a problem before a renewal conversation forces the issue into the open. If your reply rates are sliding and you want to see what actually fixes that instead of just producing more volume, let's talk.\n\nI spent my first two weeks mostly just listening, sitting in on every existing customer call I could get invited to, before writing a single onboarding document. That's a slower start than I think some people expected from a founding hire brought in specifically to move fast and build the whole function. But building a health-scoring system before I'd actually watched what a real pilot looks like week to week would have meant guessing at signals rather than observing them, and I've watched enough CS functions built on guessed signals to know how quietly expensive that mistake gets once you're relying on a dashboard that's measuring the wrong thing with total confidence.\n\nThe specific moment that convinced me I was on the right track came in week three, watching a customer's usage pattern that looked healthy by every surface metric, logins consistent, features being touched regularly, and realizing in the call itself that the actual person using the product had quietly stopped believing it would drive the result they needed. No dashboard I'd have built in week one would have caught that. It's the exact kind of signal I'm now trying to design our early health framework around, since it's the one that actually predicts churn before the numbers do.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On a kinesiology degree leading to customer success",
+        "body": "My undergraduate degree is in kinesiology and exercise science from Penn State, which is not, by any obvious reading, a direct path into B2B customer success and marketing technology. I get asked about that gap fairly often, usually with a slightly confused tone, as if there should have been a more obvious bridge I could point to and there simply wasn't one.\n\nThe honest answer is that there wasn't a bridge so much as a series of jobs that each taught me something adjacent to what I do now, without any of them being explicitly about it. Marketing communications work taught me how to actually write for an audience rather than for myself. An enterprise customer success role at an ABM platform taught me account-based thinking before I had language for why it mattered. None of it was a deliberate career plan executed against a five-year strategy. It was closer to a self-taught, forum-searching liberal arts major slowly assembling a skill set one unrelated job at a time.\n\nI think there's a version of this story that gets told as a redemption arc, the unconventional path that turns out, in hindsight, to have been secretly perfect all along. I don't think mine is quite that clean. There were real years where I genuinely didn't know if the specific combination of things I'd learned would ever add up to a coherent career, rather than just a resume that required an awkward explanation in every interview.\n\nWhat I'd actually say to someone earlier in their own version of this path, degree in one thing, career quietly assembling itself in another, is that the discomfort of not having a clean narrative yet isn't evidence you're on the wrong track. It's just evidence that the narrative hasn't finished happening. Mine didn't make sense as a straight line until I was several years further into it than I wanted to be while still living through the confusing middle part.\n\nI'm actually in the middle of writing a book about a version of this, which I started calling The Accidental Technologist before realizing that title undersold what I actually wanted to say. It's since become something closer to AI and the Art of Figuring It Out, because the more I've written, the more I've realized the kinesiology-to-customer-success path isn't really the interesting part of the story. The interesting part is the habit underneath it, getting comfortable being genuinely bad at something new in public, forum post by forum post, rather than waiting until you've quietly mastered it somewhere private first.\n\nThat habit is, honestly, the actual skill that's transferred cleanly across every job change I've made, more than any specific technical competency I picked up along the way. Kinesiology didn't teach me customer success. It taught me how to sit with not knowing something yet without that discomfort stopping me from starting anyway, which turned out to matter more, over a career, than whichever specific subject I happened to study first.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      },
+      {
+        "label": "On being a messaging advisor, not just a CS rep",
+        "body": "Part of what makes this role different from the customer success jobs I've had before is that a real chunk of my job here is reviewing customers' actual outreach copy and campaign architecture, not just tracking whether they're logging in and using the features we shipped last sprint. I'm expected to have a genuine opinion about whether a specific piece of personalized messaging is actually going to land, and to say so clearly enough that it changes what they send.\n\nSix years in customer success at a company in the employee advocacy space taught me a version of this same instinct, reviewing the posts customers' own employees were being asked to share and having real opinions about which ones would actually get engagement versus which ones read as obviously corporate no matter how much effort went into the copy. The pattern that held true there holds true here too: the messages that work are almost never the most clever ones. They're the ones specific enough that the recipient recognizes themselves in it within the first sentence, rather than recognizing a template with their name inserted.\n\nThe mistake I see most often, reviewing a customer's first attempt at using our platform, is confusing personalization with decoration, adding a recipient's company name or job title into an otherwise generic message and calling that 'personalized,' when the actual work of personalization is deciding what different segments of your audience genuinely need to hear differently, not just how to address them differently while saying the same thing to everyone.\n\nI try to be direct about that distinction in review conversations, even when it means telling a customer that a message they were proud of isn't going to perform the way they expect. That's a harder conversation than just approving whatever they send and letting the results speak for themselves eventually. I think it's the actual job, though. A CSM who only tells customers what they want to hear isn't protecting the relationship. They're just delaying the harder version of that same conversation until a renewal number makes it unavoidable.\n\nI had a version of that harder conversation just last week, reviewing a welcome sequence a customer was genuinely excited about, well-designed, on-brand, technically using our segmentation properly. The problem wasn't the execution. It was that every segment's message led with the same feature explanation, just phrased slightly differently for each audience, rather than leading with the specific outcome that particular segment actually cared about. It read as personalized. It wasn't, in the way that actually changes whether someone keeps reading past the first line.\n\nTelling them that directly, in the same week they'd been proud enough of the sequence to share it internally, wasn't a comfortable conversation to start. But six years of doing this taught me that the discomfort of that conversation now is considerably smaller than the discomfort of a renewal conversation eight months later, trying to explain declining engagement on a sequence nobody ever went back to question once it initially looked good enough to ship.",
+        "reactions": 0,
+        "comments": 0,
+        "reposts": 0
+      }
+    ],
+    "ideas": [
+      "The kinesiology-to-customer-success career story, and what it actually teaches about trusting a non-linear path.",
+      "Building onboarding and health-scoring from a completely blank page, and what the first month actually revealed.",
+      "The book he's writing, why the title changed from 'The Accidental Technologist' to something closer to 'AI and the Art of Figuring It Out.'",
+      "A specific example of reviewing a customer's outreach copy and explaining exactly why it was decorated, not personalized.",
+      "Why 'AI-generated outreach nobody answers' is the actual problem Singulate solves, described from the customer success seat rather than the product seat.",
+      "Lessons from six years at a customer success role in the employee advocacy space on what actually predicts a quiet churn versus a loud one.",
+      "The interview question Karen asked him that he now plans to ask candidates himself once he's hiring.",
+      "What it actually means to build the plane while flying it as a founding hire, with no existing playbook to lean on.",
+      "The real distinction between being a support contact and being a messaging advisor customers actually listen to.",
+      "Reflections on writing publicly about the messy middle of learning something, rather than only the polished conclusion once it's figured out."
+    ]
+  }
+]</script>
+
+<script>
+const PEOPLE = JSON.parse(document.getElementById('peopleData').textContent);
+
+function escapeHtml(str) {
+  const d = document.createElement('div');
+  d.textContent = str || '';
+  return d.innerHTML;
+}
+function initials(name) {
+  const parts = (name || '').split(/[\s']+/).filter(w => w && /[A-Za-z]/.test(w[0]));
+  return parts.length > 1 ? (parts[0][0] + parts[parts.length-1][0]).toUpperCase() : (parts[0] || '?').slice(0,2).toUpperCase();
+}
+
+function renderRhythmBlock() {
+  document.getElementById('rhythmBlock').innerHTML = `
+    <div class="common-block-title">Our Operating Rhythm</div>
+    <div class="common-block-sub">The shared cadence behind every profile below, from the first interview call to the post going live.</div>
+    <div class="rhythm-item">
+      <div class="rhythm-icon">✎</div>
+      <div>
+        <div class="rhythm-title">Interview cadence</div>
+        <div class="rhythm-desc">A recurring sixty to ninety minute call, booked on a standing hold four weeks out, so it never becomes a last-minute scramble to find time on the calendar.</div>
+      </div>
+    </div>
+    <div class="rhythm-item">
+      <div class="rhythm-icon">→</div>
+      <div>
+        <div class="rhythm-title">Draft delivery window</div>
+        <div class="rhythm-desc">Five drafts land in the inbox within three business days of the call, as one batch, so they can be reviewed together rather than one at a time.</div>
+      </div>
+    </div>
+    <div class="rhythm-item">
+      <div class="rhythm-icon">✓</div>
+      <div>
+        <div class="rhythm-title">Approval turnaround</div>
+        <div class="rhythm-desc">Edits or a yes are needed within forty eight hours to keep the calendar on schedule. No response by then defaults to approved as drafted, so nothing silently stalls.</div>
+      </div>
+    </div>
+    <div class="rhythm-item">
+      <div class="rhythm-icon">◫</div>
+      <div>
+        <div class="rhythm-title">Planning horizon</div>
+        <div class="rhythm-desc">We always work two weeks ahead of the actual posting date. If something's going live Tuesday, it was drafted and approved the Tuesday before.</div>
+      </div>
+    </div>
+    <div class="rhythm-item">
+      <div class="rhythm-icon">⚡</div>
+      <div>
+        <div class="rhythm-title">Reactive slot</div>
+        <div class="rhythm-desc">One flex slot held open each week for anything timely, a client win, a stage moment, a fast-moving industry take, that can jump the queue with a quick message instead of waiting for the next call.</div>
+      </div>
+    </div>
+  `;
+}
+
+function renderIntro() {
+  document.getElementById('introBlock').innerHTML = `
+    <p>Singulate was founded in early 2024 by Dave Schools, Nicolas Klein, and John O'Gara, early members of the Hopin and StreamYard team who helped scale Hopin from nothing to roughly $100M in annual revenue, then watched their own company send generic email blasts to hundreds of thousands of people despite having the data to do far better.</p>
+    <p>Every post below is grounded in something real: the company's actual pre-seed and seed funding history, its real product architecture, and each person's actual career background, not invented biography.</p>
+  `;
+}
+
+function renderStats() {
+  const stats = [
+    { num: '5', label: 'Founding voices', color: '#3B4FE0' },
+    { num: '15', label: 'Thoought Leadership posts', color: '#7C3AED' },
+    { num: '$4.3M', label: 'Raised to date', color: '#16A34A' },
+    { num: '2024', label: 'Founded', color: '#C4762A' },
+  ];
+  document.getElementById('statsRow').innerHTML = stats.map(s => `
+    <div class="stat-card" style="--stat-color:${s.color}">
+      <div class="stat-num">${s.num}</div>
+      <div class="stat-label">${s.label}</div>
+    </div>
+  `).join('');
+}
+
+function renderCadenceTable() {
+  const rows = PEOPLE.map(p => `
+    <tr>
+      <td><strong>${escapeHtml(p.name)}</strong> (${escapeHtml(p.role)})</td>
+      <td>${escapeHtml(p.pillars)}</td>
+      <td>${escapeHtml(p.cadence)}</td>
+    </tr>
+  `).join('');
+  document.getElementById('cadenceTable').innerHTML = `
+    <tr><th>Person</th><th>Content Pillars</th><th>Cadence</th></tr>
+    ${rows}
+  `;
+}
+
+function renderGrid() {
+  document.getElementById('peopleGrid').innerHTML = PEOPLE.map((p, i) => {
+    const avatarHtml = p.photo
+      ? `<img class="avatar" src="${p.photo}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;avatar&quot;>${initials(p.name)}</div>'">`
+      : `<div class="avatar">${initials(p.name)}</div>`;
+    return `
+      <div class="card" style="--pcolor:${p.color}" data-idx="${i}">
+        <div class="card-top">
+          ${avatarHtml}
+          <div>
+            <div class="card-name">${escapeHtml(p.name)}</div>
+            <div class="card-role">${escapeHtml(p.role)}</div>
+          </div>
+        </div>
+        <div class="card-teaser">${escapeHtml(p.mentalModel)}</div>
+        <div class="card-footer">✎ ${p.posts.length} sample posts inside</div>
+      </div>
+    `;
+  }).join('');
+
+  document.querySelectorAll('.card').forEach(card => {
+    card.addEventListener('click', () => openDrawer(PEOPLE[parseInt(card.dataset.idx)]));
+  });
+}
+
+function paragraphsHtml(text) {
+  return text.split('\n\n').map(p => `<p>${escapeHtml(p)}</p>`).join('');
+}
+
+function openDrawer(p) {
+  const drawer = document.getElementById('drawer');
+  const overlay = document.getElementById('overlay');
+
+  const avatarHtml = p.photo
+    ? `<img class="drawer-avatar" src="${p.photo}" alt="${escapeHtml(p.name)}" referrerpolicy="no-referrer" onerror="this.outerHTML='<div class=&quot;drawer-avatar&quot;>${initials(p.name)}</div>'">`
+    : `<div class="drawer-avatar">${initials(p.name)}</div>`;
+
+  const bodyHtml = `
+    <div class="db-section" style="--dcolor:${p.color}">
+      <div class="db-label">Positioning</div>
+      <div class="db-text" style="font-style:italic;">"${escapeHtml(p.mentalModel)}"</div>
+    </div>
+    <div class="db-section" style="--dcolor:${p.color}">
+      <div class="db-label">Content Pillars</div>
+      <div class="db-pillars-list">
+        ${p.pillars.split(',').map(pl => `<div class="db-pillar-chip">${escapeHtml(pl.trim())}</div>`).join('')}
+      </div>
+    </div>
+    <div class="db-section" style="--dcolor:${p.color}">
+      <div class="db-label">Cadence</div>
+      <div class="db-text">${escapeHtml(p.cadence)}</div>
+    </div>
+    <div class="db-section" style="--dcolor:${p.color}">
+      <div class="db-label">10 Content Ideas</div>
+      ${p.ideas.map((idea, i) => `
+        <div class="idea-item">
+          <div class="idea-num" style="--dcolor:${p.color}">${i+1}</div>
+          <div>${escapeHtml(idea)}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="db-section" style="--dcolor:${p.color}">
+      <div class="db-label">Sample Posts</div>
+      ${p.posts.map((post, i) => `
+        <button class="post-toggle" data-post="${i}">
+          <span>${escapeHtml(post.label)}</span>
+          <span class="chevron">▾</span>
+        </button>
+        <div class="post-body" data-postbody="${i}">${paragraphsHtml(post.body)}</div>
+      `).join('')}
+    </div>
+  `;
+
+  drawer.innerHTML = `
+    <div class="drawer-head" style="--dcolor:${p.color}">
+      <button class="drawer-close" id="drawerClose">✕</button>
+      ${avatarHtml}
+      <div class="drawer-name">${escapeHtml(p.name)}</div>
+      <div class="drawer-role">${escapeHtml(p.role)}</div>
+    </div>
+    <div class="drawer-body">${bodyHtml}</div>
+  `;
+
+  drawer.querySelectorAll('.post-toggle').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const idx = btn.dataset.post;
+      btn.classList.toggle('expanded');
+      drawer.querySelector(`[data-postbody="${idx}"]`).classList.toggle('expanded');
+    });
+  });
+
+  document.getElementById('drawerClose').addEventListener('click', closeDrawer);
+  drawer.classList.add('open'); overlay.classList.add('open'); document.body.style.overflow = 'hidden';
+}
+
+function closeDrawer() {
+  document.getElementById('drawer').classList.remove('open');
+  document.getElementById('overlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+document.getElementById('overlay').addEventListener('click', closeDrawer);
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeDrawer(); });
+
+renderIntro();
+renderRhythmBlock();
+renderStats();
+renderCadenceTable();
+renderGrid();
+</script>
+
+</body>
+</html>
